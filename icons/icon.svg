@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b2545" />
+      <stop offset="55%" stop-color="#1e6091" />
+      <stop offset="100%" stop-color="#76c8e8" />
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d6" />
+      <stop offset="100%" stop-color="#ffb74d" />
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14919b" />
+      <stop offset="100%" stop-color="#0b4f6c" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#sky)" />
+  <circle cx="384" cy="128" r="46" fill="url(#sun)" opacity="0.92" />
+  <!-- Mountain silhouette -->
+  <polygon points="0,420 96,260 176,336 278,196 368,318 442,248 512,356 512,512 0,512" fill="#2c445c" />
+  <!-- Snow caps -->
+  <polygon points="278,196 240,250 264,242 280,262 302,240 318,248" fill="#f2f7fc" />
+  <polygon points="96,260 66,310 88,300 100,316 122,296" fill="#eef5fc" />
+  <polygon points="442,248 418,286 436,278 448,292 466,282" fill="#e5effa" />
+  <!-- Valley shadow & turquoise lake -->
+  <polygon points="0,420 140,396 290,418 512,390 512,512 0,512" fill="#173a2c" />
+  <ellipse cx="268" cy="454" rx="126" ry="30" fill="url(#lake)" />
+  <ellipse cx="268" cy="448" rx="90" ry="12" fill="#68d8d6" opacity="0.35" />
+  <!-- Ram-air parachute canopy -->
+  <g transform="translate(232,126) rotate(-8)">
+    <!-- Suspension lines -->
+    <g stroke="#e6f2ff" stroke-width="2.5" opacity="0.85">
+      <line x1="-102" y1="22" x2="-12" y2="112" />
+      <line x1="-68" y1="10" x2="-10" y2="112" />
+      <line x1="-34" y1="4" x2="-6" y2="112" />
+      <line x1="0" y1="2" x2="0" y2="112" />
+      <line x1="34" y1="4" x2="6" y2="112" />
+      <line x1="68" y1="10" x2="10" y2="112" />
+      <line x1="102" y1="22" x2="12" y2="112" />
+    </g>
+    <!-- Canopy arch -->
+    <path d="M-112,26 Q0,-56 112,26 L104,42 Q0,-26 -104,42 Z" fill="#f7fafc" />
+    <!-- Orange & blue panels -->
+    <path d="M-112,26 Q-78,-4 -42,-10 L-38,14 Q-72,18 -104,42 Z" fill="#e85d26" />
+    <path d="M112,26 Q78,-4 42,-10 L38,14 Q72,18 104,42 Z" fill="#e85d26" />
+    <path d="M-42,-10 Q0,-18 42,-10 L38,14 Q0,6 -38,14 Z" fill="#0ea5e9" />
+    <!-- Skydiver silhouette -->
+    <circle cx="0" cy="112" r="8" fill="#101820" />
+    <rect x="-7" y="120" width="14" height="22" rx="5" fill="#e85d26" />
+    <line x1="-5" y1="142" x2="-10" y2="162" stroke="#101820" stroke-width="5" stroke-linecap="round" />
+    <line x1="5" y1="142" x2="10" y2="162" stroke="#101820" stroke-width="5" stroke-linecap="round" />
+  </g>
+</svg>

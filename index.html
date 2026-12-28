@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#e85d26" />
+  <meta name="description" content="Alpes Parachute VR — Saut en parachute immersif en réalité virtuelle WebXR au-dessus des Alpes françaises, optimisé pour Meta Quest 3." />
+  <title>Alpes Parachute VR — Saut en Haute Montagne (Meta Quest 3)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Scène 3D Alpes Parachute VR"></canvas>
+
+  <!-- Effets immersifs écran PC (en VR, gérés en stéréo 3D autour de la caméra) -->
+  <div id="cloud-mist" aria-hidden="true"></div>
+  <div id="comfort-vignette" aria-hidden="true"></div>
+
+  <!-- Écran d'accueil alpin (masqué pendant la partie VR ou PC) -->
+  <main id="overlay" role="dialog" aria-labelledby="game-title">
+    <div class="overlay-card">
+      <header class="brand-header">
+        <img src="./icons/icon.svg" alt="Emblème Alpes Parachute VR" width="60" height="60" class="brand-icon" />
+        <div>
+          <span class="eyebrow">WebXR Natif · Meta Quest 3 · Alpes Françaises</span>
+          <h1 id="game-title">Alpes Parachute VR</h1>
+        </div>
+      </header>
+
+      <p class="subtitle">
+        Prends place dans un bimoteur turbopropulseur au-dessus des sommets enneigés, ouvre la porte sur le vide,
+        plonge en chute libre puis pilote ton aile 9 caissons jusqu'au lac d'Émeraude ou aux alpages.
+      </p>
+
+      <section class="selector-group" aria-label="Modes de jeu">
+        <div class="group-label">Mode de vol</div>
+        <div class="mode-grid" id="mode-selector">
+          <button type="button" class="select-card active" data-mode="free">
+            <span class="card-title">Saut Libre</span>
+            <span class="card-desc">Chute libre et pilotage sans contrainte</span>
+          </button>
+          <button type="button" class="select-card" data-mode="precision">
+            <span class="card-title">Défi Précision</span>
+            <span class="card-desc">Vise le centre exact de la cible DZ</span>
+          </button>
+          <button type="button" class="select-card" data-mode="race">
+            <span class="card-title">Course Aérienne</span>
+            <span class="card-desc">8 portails contre 5 parachutistes IA</span>
+          </button>
+          <button type="button" class="select-card" data-mode="explore">
+            <span class="card-title">Exploration</span>
+            <span class="card-desc">Finesse accrue et courants thermiques</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="selector-row" aria-label="Météo et zone d'atterrissage">
+        <div class="selector-col">
+          <div class="group-label">Météo alpine</div>
+          <div class="chip-row" id="weather-selector">
+            <button type="button" class="chip-btn active" data-weather="sunny">Grand Soleil</button>
+            <button type="button" class="chip-btn" data-weather="fog">Brume de Vallée</button>
+            <button type="button" class="chip-btn" data-weather="windy">Vent de Sommet</button>
+            <button type="button" class="chip-btn" data-weather="sunset">Crépuscule Doré</button>
+          </div>
+        </div>
+        <div class="selector-col">
+          <div class="group-label">Zone d'atterrissage (DZ)</div>
+          <div class="chip-row" id="dz-selector">
+            <button type="button" class="chip-btn active" data-dz="lac">Lac d'Émeraude</button>
+            <button type="button" class="chip-btn" data-dz="sapins">Clairière des Sapins</button>
+            <button type="button" class="chip-btn" data-dz="col">Col des Aigles</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-row">
+        <button id="enter-vr-btn" class="btn-vr" type="button">
+          <span class="vr-dot" aria-hidden="true"></span>
+          ENTRER EN VR — Meta Quest 3
+        </button>
+        <button id="play-pc-btn" class="btn-pc" type="button">
+          JOUER SUR ÉCRAN (PC)
+        </button>
+      </div>
+
+      <div id="vr-status" class="vr-status" role="status" aria-live="polite">Vérification de la compatibilité WebXR…</div>
+
+      <section class="controls-grid" aria-label="Guide des commandes">
+        <div class="controls-box">
+          <h2>Meta Quest 3 (Touch Plus)</h2>
+          <ul>
+            <li><strong>Avion :</strong> Saisis la poignée jaune (Grip/Gâchette) ou <kbd>A</kbd> pour ouvrir, puis avance ou pousse le stick.</li>
+            <li><strong>Chute libre :</strong> Incline les mains ou stick gauche pour glisser. Poignée rouge ou <kbd>B</kbd> pour ouvrir la voile.</li>
+            <li><strong>Sous voile :</strong> Tire les poignées jaunes (ou gâchettes L/R) pour virer et freiner à l'atterrissage.</li>
+            <li><strong>Menu VR :</strong> Bouton <kbd>X</kbd> gauche (météo, modes, replay).</li>
+          </ul>
+        </div>
+        <div class="controls-box">
+          <h2>PC (Clavier + Souris)</h2>
+          <ul>
+            <li><strong>Regard :</strong> Clique sur l'écran (ou glisse la souris) pour regarder à 360° (lève les yeux vers la voile).</li>
+            <li><strong>Avion :</strong> <kbd>E</kbd> ouvrir la porte · <kbd>Espace</kbd> sauter dans le vide.</li>
+            <li><strong>Vol :</strong> <kbd>Espace</kbd> ouvrir le parachute · <kbd>Z/W</kbd> avancer · <kbd>Q/A</kbd> &amp; <kbd>D</kbd> tourner · <kbd>S</kbd> / <kbd>Maj</kbd> freiner / arrondi.</li>
+            <li><strong>Menu :</strong> <kbd>M</kbd> ou <kbd>Échap</kbd> · <kbd>R</kbd> recommencer.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- HUD minimal PC (masqué en mode VR stéréo) -->
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="hud-top-left">
+      <div class="telemetry-card">
+        <div class="telemetry-item">
+          <span class="t-label">ALT. SOL</span>
+          <span class="t-value" id="hud-alt-agl">1 900 <small>m</small></span>
+        </div>
+        <div class="telemetry-item">
+          <span class="t-label">ALT. MER</span>
+          <span class="t-value t-sub" id="hud-alt-asl">2 920 <small>m</small></span>
+        </div>
+        <div class="telemetry-item">
+          <span class="t-label">VITESSE</span>
+          <span class="t-value" id="hud-speed">165 <small>km/h</small></span>
+        </div>
+        <div class="telemetry-item">
+          <span class="t-label">CHUTE</span>
+          <span class="t-value t-sub" id="hud-vspeed">0 <small>km/h</small></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="telemetry-card compact">
+        <div class="compass-row">
+          <span id="hud-dz-arrow" class="compass-arrow" aria-hidden="true">↑</span>
+          <div>
+            <div class="t-label" id="hud-dz-name">Lac d'Émeraude</div>
+            <div class="t-value small" id="hud-dz-dist">-- m</div>
+          </div>
+        </div>
+        <div class="wind-row">
+          <span id="hud-wind-arrow" class="wind-arrow" aria-hidden="true">→</span>
+          <span id="hud-wind-text">Vent 18 km/h</span>
+        </div>
+      </div>
+      <div id="hud-race-panel" class="telemetry-card compact hidden">
+        <div class="t-label">COURSE</div>
+        <div class="t-value small" id="hud-race-rank">1 / 6</div>
+        <div class="t-mini" id="hud-race-gates">Portails : 0 / 8</div>
+      </div>
+    </div>
+
+    <div id="hud-prompt" class="hud-prompt" role="status">
+      Appuie sur <kbd>E</kbd> pour ouvrir la porte de l'avion
+    </div>
+
+    <div id="hud-alt-warn" class="hud-warn hidden">ALTITUDE CRITIQUE — OUVRE LE PARACHUTE !</div>
+
+    <div class="hud-bottom-right">
+      <button type="button" id="hud-menu-btn" class="hud-btn">Menu <kbd>M</kbd></button>
+      <button type="button" id="hud-restart-btn" class="hud-btn">Rejouer <kbd>R</kbd></button>
+    </div>
+
+    <div class="hud-bottom-left" id="hud-look-hint">
+      Glisse la souris pour regarder à 360° · <kbd>Q</kbd>/<kbd>D</kbd> virer · <kbd>Maj</kbd> arrondi
+    </div>
+  </div>
+
+  <!-- Résultats d'atterrissage (PC) -->
+  <div id="results-modal" class="hidden" role="dialog" aria-labelledby="results-title">
+    <div class="results-card">
+      <div class="eyebrow" id="results-mode-label">Défi de Précision</div>
+      <h2 id="results-title">Atterrissage Parfait !</h2>
+      <div class="results-stats">
+        <div class="stat-box">
+          <span class="t-label">DISTANCE DZ</span>
+          <span class="stat-value" id="res-distance">8 m</span>
+        </div>
+        <div class="stat-box">
+          <span class="t-label">SCORE</span>
+          <span class="stat-value accent" id="res-score">1 080 pts</span>
+        </div>
+        <div class="stat-box">
+          <span class="t-label">VITESSE MAX</span>
+          <span class="stat-value" id="res-maxspeed">224 km/h</span>
+        </div>
+        <div class="stat-box">
+          <span class="t-label">DURÉE</span>
+          <span class="stat-value" id="res-time">1:42</span>
+        </div>
+      </div>
+      <div id="res-race-standings" class="race-standings hidden"></div>
+      <div id="res-note" class="res-note"></div>
+      <div class="cta-row">
+        <button id="res-replay-btn" class="btn-vr" type="button">SAUTER À NOUVEAU</button>
+        <button id="res-menu-btn" class="btn-pc" type="button">CHOISIR UN MODE</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
